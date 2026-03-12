@@ -181,7 +181,7 @@ const submit = async () => {
 	simularPasos()
 
 	try {
-		const res = await fetch('http://localhost:3000/analizar', {
+		const res = await fetch(`${import.meta.env.VITE_API_URL}/analizar`, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ url: url.value })
