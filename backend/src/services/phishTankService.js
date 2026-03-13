@@ -8,10 +8,12 @@ export const checkPhishTank = async (url) => {
                 'Content-Type': 'application/x-www-form-urlencoded',
                 'User-Agent': 'phishtank/mi-app-seguridad'
             },
+            //URLSearchParams ya codifica internamente,
+            // pasar encodeURIComponent causaba doble codificación
             body: new URLSearchParams({
-                url: encodeURIComponent(url),
+                url: url,
                 format: 'json',
-                app_key: process.env.PHISHTANK_API_KEY || '' // Opcional, sin key igual funciona (límite menor)
+                app_key: process.env.PHISHTANK_API_KEY || ''
             })
         });
 
@@ -31,7 +33,6 @@ export const checkPhishTank = async (url) => {
 
     } catch (error) {
         console.error('Error al consultar PhishTank:', error);
-        // Falla silenciosa para no bloquear el análisis completo
         return { seguro: true, enListaNegra: false, fuente: 'phishtank' };
     }
 };

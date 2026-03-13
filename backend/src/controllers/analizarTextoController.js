@@ -60,7 +60,8 @@ export const analizarTextoApi = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error al analizar mensaje:', error);
-        res.status(500).json({ error: 'Error interno del servidor' });
+        console.error('Error al analizar mensaje:', error.message);
+        console.error('Stack:', error.stack);
+        res.status(500).json({ error: `Error interno del servidor: ${error.message}` });
     }
 };

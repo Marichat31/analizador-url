@@ -4,7 +4,6 @@ export const analizarHeuristicas = (url) => {
     const alertas = [];
     let parsed;
 
-    // Validar que la URL sea válida
     try {
         parsed = new URL(url);
     } catch {
@@ -12,6 +11,7 @@ export const analizarHeuristicas = (url) => {
     }
 
     const hostname = parsed.hostname.toLowerCase();
+    const partes = hostname.split('.');
 
     // 1. Sin HTTPS
     if (parsed.protocol === 'http:') {
@@ -30,24 +30,27 @@ export const analizarHeuristicas = (url) => {
         alertas.push('extension_dominio_sospechosa');
     }
 
-    // 4. Demasiados subdominios (más de 3 puntos = sospechoso)
-    const partes = hostname.split('.');
+    // 4. Demasiados subdominios (más de 4 partes = sospechoso)
     if (partes.length > 4) {
         alertas.push('demasiados_subdominios');
     }
 
     // 5. Typosquatting de marcas conocidas
+    // Comparamos el dominio raíz (últimas 2 partes) contra la marca esperada
+    // Esto evita falsos positivos en dominios legítimos como "www.paypal.com"
     const marcas = ['paypal', 'google', 'facebook', 'amazon', 'apple', 'microsoft', 'netflix', 'instagram', 'twitter', 'banco'];
+    const dominioRaiz = partes.slice(-2).join('.');
+
     marcas.forEach(marca => {
         const dominioEsperado = `${marca}.com`;
-        if (hostname.includes(marca) && !hostname.endsWith(dominioEsperado)) {
+        if (hostname.includes(marca) && dominioRaiz !== dominioEsperado) {
             alertas.push(`posible_typosquatting_${marca}`);
         }
     });
 
     // 6. Números reemplazando letras (paypa1, g00gle)
-    const caracteresEngañosos = /[0-9]/.test(hostname.replace(/\.(com|net|org|io)$/, ''));
-    if (caracteresEngañosos) {
+    const dominioSinExtension = partes.slice(0, -1).join('.');
+    if (/[0-9]/.test(dominioSinExtension)) {
         alertas.push('caracteres_numericos_en_dominio');
     }
 
@@ -77,8 +80,6 @@ export const analizarHeuristicas = (url) => {
         alertas.push('acortador_de_url');
     }
 
-    // Determinar si es seguro según cantidad de alertas
     const seguro = alertas.length === 0;
-
     return { seguro, alertas };
 };
