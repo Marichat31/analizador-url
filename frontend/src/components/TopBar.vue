@@ -11,11 +11,11 @@
 
 <script>
 export default {
-  computed: {
-    currentDate() {
-      return new Date().toLocaleDateString('es-ES');
+    computed: {
+        currentDate() {
+            return new Date().toLocaleDateString('es-ES');
+        }
     }
-  }
 }
 </script>
 
@@ -45,5 +45,51 @@ export default {
     font-size: 12px;
     font-weight: 600;
     margin-right: 8px;
+}
+
+/* responsive adjustments */
+@media (max-width: 768px) {
+    .topbar {
+        padding-left: 80px;
+        padding-right: 16px;
+    }
+
+    .topbar h3 {
+        font-size: 1.1rem;
+    }
+
+    .status {
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .badge {
+        font-size: 11px;
+        padding: 4px 8px;
+    }
+}
+
+@media (max-width: 480px) {
+    .topbar {
+        height: 60px;
+        padding-left: 70px;
+        padding-right: 12px;
+    }
+
+    .topbar h3 {
+        font-size: 1rem;
+    }
+
+    .status {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+    }
+
+    .badge {
+        font-size: 10px;
+        padding: 3px 6px;
+        margin-right: 0;
+    }
 }
 </style>

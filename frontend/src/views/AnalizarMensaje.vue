@@ -171,4 +171,33 @@ const resetear = () => {
     color: #38bdf8;
     background: rgba(56, 189, 248, 0.05);
 }
+
+@media (max-width: 768px) {
+    .msg-container {
+        padding: 24px 16px 40px;
+    }
+
+    .header h1 {
+        font-size: 1.8rem;
+    }
+
+    .header p {
+        font-size: 0.95rem;
+    }
+
+    .btn-nuevo {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .header h1 {
+        font-size: 1.6rem;
+    }
+
+    .msg-container {
+        padding: 20px 12px 32px;
+    }
+}
 </style>

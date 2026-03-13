@@ -41,6 +41,22 @@ import TopBar from '../components/TopBar.vue'
     }
 }
 
+/* Mobile / tablet adjustments */
+@media (max-width: 768px) {
+    .layout {
+        flex-direction: column;
+    }
+
+    .main {
+        padding-left: 0;
+    }
+
+    /* ensure content uses full width and small padding */
+    .content {
+        padding: 16px 24px;
+    }
+}
+
 .content {
     padding: 32px;
     max-width: 1200px;

@@ -848,4 +848,55 @@ const recomendacion = (r) => ({
 	align-items: center;
 	gap: 8px;
 }
+
+@media (max-width: 768px) {
+	.analizador-container {
+		padding: 24px 16px;
+	}
+
+	.header h1 {
+		font-size: 1.6rem;
+	}
+
+	.header p {
+		font-size: 0.95rem;
+	}
+
+	.search-box {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 8px;
+	}
+
+	.search-box input {
+		width: 100%;
+	}
+
+	.btn-analizar {
+		width: 100%;
+		padding: 10px;
+	}
+
+	.resultado-wrapper {
+		padding: 0 8px;
+	}
+
+	.resumen-grid {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+@media (max-width: 480px) {
+	.header h1 {
+		font-size: 1.4rem;
+	}
+
+	.search-box {
+		padding: 0;
+	}
+
+	.resumen-grid {
+		grid-template-columns: 1fr;
+	}
+}
 </style>
