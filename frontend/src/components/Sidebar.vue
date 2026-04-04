@@ -35,6 +35,10 @@
                 <span>Analizar Mensaje</span>
             </router-link>
 
+            <router-link to="/ayuda" class="nav-item" @click="isOpen = false">
+                <LifeBuoy :size="20" class="icon" />
+                <span>Centro de Ayuda</span>
+            </router-link>
         </nav>
 
         <div class="sidebar-footer">
@@ -51,7 +55,7 @@
 
 <script setup>
 import { ref } from 'vue';
-import { Home, Search, History, Activity, Menu, X, MessageSquareWarning } from 'lucide-vue-next';
+import { Home, Search, History, Activity, Menu, X, MessageSquareWarning, LifeBuoy } from 'lucide-vue-next';
 
 const isOpen = ref(false);
 </script>
