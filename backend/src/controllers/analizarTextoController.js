@@ -36,8 +36,24 @@ const analizarUrlConVT = async (url) => {
 export const analizarTextoApi = async (req, res) => {
     try {
         const { mensaje } = req.body;
-        if (!mensaje || mensaje.trim().length < 5) {
+        //se  valida longitud minima
+        if (!mensaje || mensaje.trim().length < 10) {
             return res.status(400).json({ error: 'El mensaje es demasiado corto' });
+        }
+        // Validar longitud máxima
+        if (mensaje.length > 2000) {
+            return res.status(400).json({ error: 'El mensaje excede el limite de 2000 caracteres' });
+        }
+        // Rechazar texto sin sentido (mismo caracter repetido o solo simbolos)
+        const trimmed = mensaje.trim();
+        const caracterUnico = new Set(trimmed.replace(/\s/g, '')).size;
+        if (caracterUnico <= 2) {
+            return res.status(400).json({ error: 'El mensaje no parece tener contenido valido para analizar' });
+        }
+        // Rechazar si mas del 80% son caracteres no alfanumericos repetidos
+        const soloSimbolos = (trimmed.match(/[^a-zA-Z0-9\s]/g) || []).length / trimmed.length;
+        if (soloSimbolos > 0.8) {
+            return res.status(400).json({ error: 'El mensaje contiene demasiados caracteres especiales para analizarlo' });
         }
 
         // 1. Análisis local de patrones
