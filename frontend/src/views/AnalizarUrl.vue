@@ -77,56 +77,10 @@
 				</div>
 
 				<!-- Resumen visual -->
-				<div class="resumen-grid">
-					<div class="resumen-item amenaza">
-						<div class="resumen-num" :class="{ danger: result.estadisticas.malicious > 0 }">
-							{{ result.estadisticas.malicious }}
-						</div>
-						<div class="resumen-label">Motores detectaron amenaza</div>
-						<AlertCircle class="resumen-icon-svg" :size="28" />
-					</div>
-
-					<div class="resumen-item sospechoso">
-						<div class="resumen-num" :class="{ warn: result.estadisticas.suspicious > 0 }">
-							{{ result.estadisticas.suspicious }}
-						</div>
-						<div class="resumen-label">Comportamiento sospechoso</div>
-						<AlertTriangle class="resumen-icon-svg" :size="28" />
-					</div>
-
-					<div class="resumen-item seguro">
-						<div class="resumen-num ok">{{ result.estadisticas.harmless }}</div>
-						<div class="resumen-label">Confirmaron que es seguro</div>
-						<CheckCircle2 class="resumen-icon-svg" :size="28" />
-					</div>
-
-					<div class="resumen-item total">
-						<div class="resumen-num neutral">
-							{{ totalMotores }}
-						</div>
-						<div class="resumen-label">Motores de análisis consultados</div>
-						<Microscope class="resumen-icon-svg" :size="28" />
-					</div>
-				</div>
+				<UrlResumen :estadisticas="result.estadisticas" :total-motores="totalMotores" />
 
 				<!-- Barra de confianza -->
-				<div class="confianza-section">
-					<div class="confianza-header">
-						<span>Motores que lo consideran seguro (de los que emitieron veredicto)</span>
-						<span class="confianza-pct">{{ porcentajeSeguro }}%</span>
-					</div>
-					<div class="barra-track">
-						<div class="barra-fill" :style="{ width: porcentajeSeguro + '%' }" :class="result.riesgo"></div>
-					</div>
-					<div class="barra-etiquetas">
-						<span>Peligroso</span>
-						<span>Sospechoso</span>
-						<span>Seguro</span>
-					</div>
-					<p v-if="porcentajeSeguro === 0" class="barra-sin-datos">
-						Ningún motor confirmó que sea seguro
-					</p>
-				</div>
+				<UrlBarra :porcentaje="porcentajeSeguro" :riesgo="result.riesgo" />
 
 				<!-- Recomendación final -->
 				<div class="recomendacion" :class="result.riesgo">
@@ -154,7 +108,8 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { ShieldAlert, ShieldCheck, ShieldQuestion, Link, AlertTriangle, Search, AlertCircle, CheckCircle2, Microscope, RotateCcw, XCircle } from 'lucide-vue-next'
-
+import UrlResumen from '../components/UrlResumen.vue'
+import UrlBarra from '../components/UrlBarra.vue'
 const url = ref('')
 const result = ref(null)
 const loading = ref(false)
