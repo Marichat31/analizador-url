@@ -1,8 +1,7 @@
 import { analizarurlService, obtenerResultadoAnalisis } from "../services/analizarService.js";
 import { analizarPatrones, calcularRiesgoFinal } from "../services/analizarTextoService.js";
 
-//Analiza URL con VirusTotal 
-
+// Analiza URL con VirusTotal
 const analizarUrlConVT = async (url) => {
     try {
         const analisis = await analizarurlService(url);
@@ -32,28 +31,61 @@ const analizarUrlConVT = async (url) => {
     }
 };
 
+// Verifica si el texto parece un mensaje real
+const esMensajeValido = (texto) => {
+    const trimmed = texto.trim();
+
+    // Longitud mínima y máxima
+    if (trimmed.length < 10) return { valido: false, error: 'El mensaje es demasiado corto para analizarlo' };
+    if (trimmed.length > 2000) return { valido: false, error: 'El mensaje excede el limite de 2000 caracteres' };
+
+    // Debe tener al menos una palabra real (secuencia de 2+ letras)
+    const palabras = trimmed.match(/[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ]{2,}/g) || [];
+    if (palabras.length === 0) {
+        return { valido: false, error: 'El mensaje no contiene palabras reconocibles' };
+    }
+
+    // Calcular qué porcentaje del texto son letras reales
+    const soloLetras = (trimmed.match(/[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ]/g) || []).length;
+    const pctLetras = soloLetras / trimmed.replace(/\s/g, '').length;
+
+    // Si menos del 30% son letras, probablemente es basura
+    if (pctLetras < 0.30) {
+        return { valido: false, error: 'El mensaje no parece tener contenido valido para analizar' };
+    }
+
+    // Verificar diversidad de caracteres — si hay pocas letras únicas es spam
+    const letrasUnicas = new Set(trimmed.toLowerCase().replace(/[^a-záéíóúüñ]/g, '')).size;
+    const longitudSinEspacios = trimmed.replace(/\s/g, '').length;
+
+    // Si el texto es largo pero tiene muy pocas letras únicas, es repetición
+    if (longitudSinEspacios > 20 && letrasUnicas <= 5) {
+        return { valido: false, error: 'El mensaje parece ser texto repetido sin contenido real' };
+    }
+
+    // Si hay muy poca variedad de letras para la longitud del texto, es basura
+    // Ej: 'kjkjkjkjkjkj' tiene 2 letras únicas para 12 caracteres
+    const ratioVariedad = letrasUnicas / Math.min(longitudSinEspacios, 50);
+    if (longitudSinEspacios > 30 && ratioVariedad < 0.15) {
+        return { valido: false, error: 'El mensaje parece ser texto repetido sin contenido real' };
+    }
+
+    return { valido: true };
+};
+
 // Controlador principal
 export const analizarTextoApi = async (req, res) => {
     try {
         const { mensaje } = req.body;
-        //se  valida longitud minima
-        if (!mensaje || mensaje.trim().length < 10) {
-            return res.status(400).json({ error: 'El mensaje es demasiado corto' });
+
+        if (!mensaje) {
+            return res.status(400).json({ error: 'Falta el mensaje' });
         }
-        // Validar longitud máxima
-        if (mensaje.length > 2000) {
-            return res.status(400).json({ error: 'El mensaje excede el limite de 2000 caracteres' });
-        }
-        // Rechazar texto sin sentido (mismo caracter repetido o solo simbolos)
-        const trimmed = mensaje.trim();
-        const caracterUnico = new Set(trimmed.replace(/\s/g, '')).size;
-        if (caracterUnico <= 2) {
-            return res.status(400).json({ error: 'El mensaje no parece tener contenido valido para analizar' });
-        }
-        // Rechazar si mas del 80% son caracteres no alfanumericos repetidos
-        const soloSimbolos = (trimmed.match(/[^a-zA-Z0-9\s]/g) || []).length / trimmed.length;
-        if (soloSimbolos > 0.8) {
-            return res.status(400).json({ error: 'El mensaje contiene demasiados caracteres especiales para analizarlo' });
+
+        // Validar que el mensaje sea real
+        const validacion = esMensajeValido(mensaje);
+        if (!validacion.valido) {
+            return res.status(400).json({ error: validacion.error });
         }
 
         // 1. Análisis local de patrones
@@ -77,7 +109,6 @@ export const analizarTextoApi = async (req, res) => {
 
     } catch (error) {
         console.error('Error al analizar mensaje:', error.message);
-        console.error('Stack:', error.stack);
         res.status(500).json({ error: `Error interno del servidor: ${error.message}` });
     }
 };
