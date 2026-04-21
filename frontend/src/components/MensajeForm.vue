@@ -1,8 +1,9 @@
 <template>
     <form @submit.prevent="$emit('submit')" class="form-area">
         <div class="textarea-wrapper" :class="{ focused: isFocused }">
-            <textarea :value="modelValue" @input="onInput($event)" placeholder="Pega aquí el mensaje sospechoso..."
-                rows="7" required :disabled="loading" @focus="isFocused = true" @blur="isFocused = false"></textarea>
+            <textarea :value="modelValue" @input="$emit('update:modelValue', $event.target.value)"
+                placeholder="Pega aquí el mensaje sospechoso..." rows="7" required :disabled="loading"
+                @focus="isFocused = true" @blur="isFocused = false"></textarea>
             <div class="textarea-footer">
                 <span class="char-count" :class="{ warn: modelValue.length > 1800 }">
                     {{ modelValue.length }} / 2000
@@ -27,17 +28,7 @@ import { ref } from 'vue'
 import { X, ScanText } from 'lucide-vue-next'
 
 defineProps({ modelValue: String, loading: Boolean })
-const emit = defineEmits(['update:modelValue', 'submit'])
-
-const onInput = (e) => {
-    const val = e.target.value
-    if (val.length > 2000) {
-        e.target.value = val.slice(0, 2000)
-        emit('update:modelValue', val.slice(0, 2000))
-    } else {
-        emit('update:modelValue', val)
-    }
-}
+defineEmits(['update:modelValue', 'submit'])
 
 const isFocused = ref(false)
 </script>
