@@ -65,7 +65,15 @@ const submit = async () => {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ mensaje: mensaje.value })
         })
-        if (!res.ok) throw new Error('Error al analizar el mensaje')
+        if (!res.ok) {
+            try {
+                const data = await res.json()
+                throw new Error(data.error || 'Error al analizar el mensaje')
+            } catch (e) {
+                if (e.message !== 'Error al analizar el mensaje') throw e
+                throw new Error('Error al analizar el mensaje')
+            }
+        }
         result.value = await res.json()
     } catch (err) {
         error.value = err.message

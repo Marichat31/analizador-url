@@ -40,6 +40,10 @@
 					<span class="step-dot"></span> Generando veredicto
 				</div>
 			</div>
+			<p class="loading-aviso">
+				⏱ El análisis puede tardar entre 10 y 30 segundos.<br>
+				Si es tu primer uso del día podría tardar un poco más.
+			</p>
 		</div>
 
 		<!-- RESULTADO -->
@@ -113,6 +117,14 @@
 					<div class="barra-track">
 						<div class="barra-fill" :style="{ width: porcentajeSeguro + '%' }" :class="result.riesgo"></div>
 					</div>
+					<div class="barra-etiquetas">
+						<span>Peligroso</span>
+						<span>Sospechoso</span>
+						<span>Seguro</span>
+					</div>
+					<p v-if="porcentajeSeguro === 0" class="barra-sin-datos">
+						Ningún motor confirmó que sea seguro
+					</p>
 				</div>
 
 				<!-- Recomendación final -->
@@ -154,7 +166,6 @@ const totalMotores = computed(() => {
 	return (s.malicious || 0) + (s.suspicious || 0) + (s.harmless || 0) + (s.undetected || 0)
 })
 
-// Solo motores con veredicto claro (excluye "sin detectar")
 const totalConVeredicto = computed(() => {
 	if (!result.value) return 0
 	const s = result.value.estadisticas
@@ -188,15 +199,19 @@ const submit = async () => {
 		})
 
 		if (!res.ok) {
-			const text = await res.text()
-			throw new Error(text || 'Error al analizar la URL')
+			try {
+				const data = await res.json()
+				throw new Error(data.error || 'Error al analizar la URL')
+			} catch (e) {
+				if (e.message !== 'Error al analizar la URL') throw e
+				throw new Error('Error al analizar la URL')
+			}
 		}
 
 		const data = await res.json()
 
 		console.log('STATS RAW:', data.estadisticas, '| RIESGO BACKEND:', data.riesgo)
 
-		// Recalcular riesgo con lógica proporcional (ignora falsos positivos aislados)
 		const s = data.estadisticas
 		const malicious = s.malicious || 0
 		const suspicious = s.suspicious || 0
@@ -228,7 +243,6 @@ const resetear = () => {
 	error.value = null
 }
 
-
 const tituloRiesgo = (r) => ({
 	alto: 'Enlace Peligroso',
 	medio: 'Enlace Sospechoso',
@@ -259,7 +273,6 @@ const recomendacion = (r) => ({
 	color: #e2e8f0;
 }
 
-/* HEADER */
 .header {
 	text-align: center;
 	margin-bottom: 36px;
@@ -282,7 +295,6 @@ const recomendacion = (r) => ({
 	font-size: 1rem;
 }
 
-/* BUSCADOR */
 .search-box {
 	display: flex;
 	align-items: center;
@@ -370,7 +382,6 @@ const recomendacion = (r) => ({
 	margin-bottom: 20px;
 }
 
-/* LOADING */
 .loading-screen {
 	display: flex;
 	flex-direction: column;
@@ -480,14 +491,25 @@ const recomendacion = (r) => ({
 	transition: background 0.3s;
 }
 
-/* RESULTADO */
+.loading-aviso {
+	background: rgba(56, 189, 248, 0.06);
+	border: 1px solid rgba(56, 189, 248, 0.15);
+	border-radius: 10px;
+	padding: 10px 16px;
+	font-size: 0.82rem;
+	color: #64748b;
+	text-align: center;
+	line-height: 1.6;
+	max-width: 340px;
+	margin: 0;
+}
+
 .resultado-wrapper {
 	display: flex;
 	flex-direction: column;
 	gap: 20px;
 }
 
-/* Transición */
 .fade-up-enter-active {
 	animation: fadeUp 0.5s ease;
 }
@@ -504,7 +526,6 @@ const recomendacion = (r) => ({
 	}
 }
 
-/* VEREDICTO */
 .veredicto-card {
 	display: flex;
 	align-items: center;
@@ -539,6 +560,18 @@ const recomendacion = (r) => ({
 .veredicto-icono {
 	font-size: 2.4rem;
 	flex-shrink: 0;
+}
+
+.veredicto-card.alto .veredicto-icono {
+	color: #f87171;
+}
+
+.veredicto-card.medio .veredicto-icono {
+	color: #fcd34d;
+}
+
+.veredicto-card.bajo .veredicto-icono {
+	color: #4ade80;
 }
 
 .veredicto-etiqueta {
@@ -588,7 +621,6 @@ const recomendacion = (r) => ({
 	color: #f87171;
 }
 
-/* URL ANALIZADA */
 .url-analizada {
 	background: #0f172a;
 	border: 1px solid #1e293b;
@@ -613,7 +645,6 @@ const recomendacion = (r) => ({
 	word-break: break-all;
 }
 
-/* RESUMEN GRID */
 .resumen-grid {
 	display: grid;
 	grid-template-columns: repeat(2, 1fr);
@@ -667,15 +698,14 @@ const recomendacion = (r) => ({
 	line-height: 1.3;
 }
 
-.resumen-icon {
+.resumen-icon-svg {
 	position: absolute;
 	bottom: 10px;
-	right: 12px;
-	font-size: 1.4rem;
-	opacity: 0.25;
+	right: 10px;
+	opacity: 0.15;
+	color: currentColor;
 }
 
-/* BARRA DE CONFIANZA */
 .confianza-section {
 	background: #0f172a;
 	border: 1px solid #1e293b;
@@ -723,7 +753,21 @@ const recomendacion = (r) => ({
 	background: linear-gradient(90deg, #991b1b, #f87171);
 }
 
-/* RECOMENDACIÓN */
+.barra-etiquetas {
+	display: flex;
+	justify-content: space-between;
+	font-size: 0.7rem;
+	color: #475569;
+	padding: 0 2px;
+}
+
+.barra-sin-datos {
+	font-size: 0.75rem;
+	color: #475569;
+	text-align: center;
+	margin: 0;
+}
+
 .recomendacion {
 	display: flex;
 	align-items: flex-start;
@@ -753,9 +797,20 @@ const recomendacion = (r) => ({
 }
 
 .rec-icono {
-	font-size: 1.6rem;
 	flex-shrink: 0;
 	margin-top: 2px;
+}
+
+.recomendacion.alto .rec-icono {
+	color: #f87171;
+}
+
+.recomendacion.medio .rec-icono {
+	color: #fcd34d;
+}
+
+.recomendacion.bajo .rec-icono {
+	color: #4ade80;
 }
 
 .recomendacion strong {
@@ -768,9 +823,11 @@ const recomendacion = (r) => ({
 	margin: 0;
 }
 
-/* BOTÓN NUEVO ANÁLISIS */
 .btn-nuevo {
 	align-self: center;
+	display: flex;
+	align-items: center;
+	gap: 8px;
 	background: transparent;
 	border: 1px solid #1e293b;
 	color: #64748b;
@@ -788,7 +845,6 @@ const recomendacion = (r) => ({
 	background: rgba(56, 189, 248, 0.05);
 }
 
-/* Lucide icon helpers */
 .header-icon-svg {
 	color: #38bdf8;
 	margin-bottom: 12px;
@@ -800,52 +856,5 @@ const recomendacion = (r) => ({
 .search-prefix-svg {
 	color: #475569;
 	flex-shrink: 0;
-}
-
-.resumen-icon-svg {
-	position: absolute;
-	bottom: 10px;
-	right: 10px;
-	opacity: 0.15;
-	color: currentColor;
-}
-
-.veredicto-icono {
-	flex-shrink: 0;
-}
-
-.veredicto-card.alto .veredicto-icono {
-	color: #f87171;
-}
-
-.veredicto-card.medio .veredicto-icono {
-	color: #fcd34d;
-}
-
-.veredicto-card.bajo .veredicto-icono {
-	color: #4ade80;
-}
-
-.recomendacion.alto .rec-icono {
-	color: #f87171;
-}
-
-.recomendacion.medio .rec-icono {
-	color: #fcd34d;
-}
-
-.recomendacion.bajo .rec-icono {
-	color: #4ade80;
-}
-
-.rec-icono {
-	flex-shrink: 0;
-	margin-top: 2px;
-}
-
-.btn-nuevo {
-	display: flex;
-	align-items: center;
-	gap: 8px;
 }
 </style>
