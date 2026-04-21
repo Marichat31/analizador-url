@@ -40,10 +40,11 @@
 					<span class="step-dot"></span> Generando veredicto
 				</div>
 			</div>
-			<p class="loading-aviso">
-				⏱ El análisis puede tardar entre 10 y 30 segundos.<br>
-				Si es tu primer uso del día podría tardar un poco más.
-			</p>
+			<transition name="fade-up">
+				<p v-if="tardando" class="loading-aviso">
+					<strong>¡Ya casi!</strong> Estamos consultando múltiples motores de seguridad, no te desesperes 😄
+				</p>
+			</transition>
 		</div>
 
 		<!-- RESULTADO -->
@@ -178,6 +179,9 @@ const porcentajeSeguro = computed(() => {
 	return Math.round((seguros / totalConVeredicto.value) * 100)
 })
 
+const tardando = ref(false)
+let tardandoTimer = null
+
 const simularPasos = () => {
 	loadStep.value = 1
 	setTimeout(() => loadStep.value = 2, 1200)
@@ -190,6 +194,8 @@ const submit = async () => {
 	error.value = null
 	loadStep.value = 0
 	simularPasos()
+	tardando.value = false
+	tardandoTimer = setTimeout(() => { tardando.value = true }, 15000)
 
 	try {
 		const res = await fetch(`${import.meta.env.VITE_API_URL}/analizar`, {
@@ -234,6 +240,8 @@ const submit = async () => {
 		error.value = err.message
 	} finally {
 		loading.value = false
+		tardando.value = false
+		if (tardandoTimer) clearTimeout(tardandoTimer)
 	}
 }
 

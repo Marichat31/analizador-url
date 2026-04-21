@@ -19,11 +19,29 @@
                 <span class="step-dot"></span> Calculando nivel de riesgo
             </div>
         </div>
+        <transition name="fade-up">
+            <p v-if="tardando" class="loading-aviso">
+                <strong>¡Ya casi!</strong> Estamos consultando múltiples motores de seguridad, no te desesperes 😄
+            </p>
+        </transition>
     </div>
 </template>
 
 <script setup>
+import { ref, onMounted, onUnmounted } from 'vue'
+
 defineProps({ step: Number })
+
+const tardando = ref(false)
+let timer = null
+
+onMounted(() => {
+    timer = setTimeout(() => { tardando.value = true }, 15000)
+})
+
+onUnmounted(() => {
+    if (timer) clearTimeout(timer)
+})
 </script>
 
 <style scoped>
@@ -142,5 +160,38 @@ defineProps({ step: Number })
     border-radius: 50%;
     background: currentColor;
     flex-shrink: 0;
+}
+
+.loading-aviso {
+    background: rgba(56, 189, 248, 0.06);
+    border: 1px solid rgba(56, 189, 248, 0.15);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 0.85rem;
+    color: #64748b;
+    text-align: center;
+    line-height: 1.6;
+    margin: 0;
+    max-width: 320px;
+}
+
+.loading-aviso strong {
+    color: #94a3b8;
+}
+
+.fade-up-enter-active {
+    animation: fadeUp 0.4s ease;
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 </style>
