@@ -13,19 +13,25 @@ Analizador URL es una aplicación web que ayuda a detectar posibles enlaces y me
 
 ## Interfaz inicial
 
-![Interfaz principal](screenshots/01-interfaz-principal.png)
+<p align="center">
+  <img src="screenshots/01-interfaz-principal.png" alt="Interfaz principal" width="700">
+</p>
 
 Al abrir la aplicación se presenta el panel principal, desde donde el usuario puede seleccionar si desea analizar un enlace o un mensaje sospechoso.
 
 ## Análisis de URL
 
-![Análisis de enlaces](screenshots/02-analizar-url.png)
+<p align="center">
+  <img src="screenshots/02-analizar-url.png" alt="Análisis de enlaces" width="700">
+</p>
 
 El usuario introduce una URL y puede enviarla al backend para su análisis. La aplicación consulta VirusTotal, PhishTank, URLhaus y un conjunto de reglas heurísticas. El resultado puede clasificarse como seguro, sospechoso o peligroso.
 
 ## Análisis de mensajes
 
-![Análisis de mensajes](screenshots/03-analizar-mensaje.png)
+<p align="center">
+  <img src="screenshots/03-analizar-mensaje.png" alt="Análisis de mensajes" width="700">
+</p>
 
 El usuario puede pegar el contenido de un correo electrónico, SMS o mensaje de WhatsApp. El sistema busca señales de urgencia, solicitud de datos personales, suplantación de identidad, premios falsos y ofertas sospechosas.
 
